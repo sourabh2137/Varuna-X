@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Varuna-X - Web Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-color: #0d1117;
+            --text-color: #e6edf3;
+            --card-bg: rgba(13, 17, 23, 0.7);
+            --border-color: #30363d;
+            --success: #3fb950;
+            --warning: #d29922;
+            --danger: #f85149;
+            --info: #58a6ff;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        body.light-mode {
+            background: linear-gradient(135deg, #f0f4f8 0%, #e8f0f7 100%);
+            --bg-color: #f0f4f8;
+            --text-color: #0d1b2a;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --border-color: #d0d7de;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(180deg, rgba(13, 17, 23, 0.95) 0%, rgba(22, 27, 34, 0.85) 100%);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #58a6ff 0%, #79c0ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.online {
+            background: var(--success);
+            box-shadow: 0 0 8px var(--success);
+        }
+
+        .status-dot.offline {
+            background: var(--danger);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        #themeToggle {
+            padding: 0.5rem 1rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #themeToggle:hover {
+            background: var(--border-color);
+        }
+
+        /* Main Container */
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .grid-full {
+            grid-column: 1 / -1;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--info);
+            box-shadow: 0 4px 12px rgba(88, 166, 255, 0.15);
+        }
+
+        .card-header {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Sections */
+        .section {
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #58a6ff;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.85rem;
+        }
+
+        /* Stats Row */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .stat {
+            padding: 1rem;
+            background: rgba(88, 166, 255, 0.05);
+            border: 1px solid rgba(88, 166, 255, 0.2);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #58a6ff;
+            margin: 0.5rem 0;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #8b949e;
+            text-transform: uppercase;
+        }
+
+        /* Tank Level Visualization */
+        .water-tank {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, rgba(88, 166, 255, 0.05) 0%, rgba(88, 166, 255, 0.02) 100%);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .liquid {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(88, 166, 255, 0.4) 0%, rgba(88, 166, 255, 0.5) 100%);
+            transition: top 0.5s ease;
+        }
+
+        .tank-content {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 1rem;
+            z-index: 2;
+        }
+
+        #tankLabel {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #58a6ff;
+            text-align: center;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 3;
+        }
+
+        /* Progress Bars */
+        .progress-section {
+            margin: 1.5rem 0;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            transition: width 0.5s ease;
+            border-radius: 4px;
+        }
+
+        .progress-fill-1 {
+            background: linear-gradient(90deg, #58a6ff 0%, #79c0ff 100%);
+        }
+
+        .progress-fill-2 {
+            background: linear-gradient(90deg, #3fb950 0%, #56d364 100%);
+        }
+
+        /* Leak Detection Circle */
+        .leak-circle {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 1rem auto;
+        }
+
+        svg.leak-svg {
+            transform: rotate(-90deg);
+            filter: drop-shadow(0 0 10px rgba(88, 166, 255, 0.2));
+        }
+
+        .leak-svg circle {
+            stroke-linecap: round;
+        }
+
+        .leak-svg circle.normal {
+            stroke: var(--success);
+        }
+
+        .leak-svg circle.warning {
+            stroke: var(--warning);
+        }
+
+        .leak-svg circle.critical {
+            stroke: var(--danger);
+        }
+
+        .leak-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .leak-percentage {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #58a6ff;
+        }
+
+        .leak-unit {
+            font-size: 0.9rem;
+            color: #8b949e;
+        }
+
+        .leak-status {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .leak-status.normal {
+            background: rgba(63, 185, 80, 0.2);
+            color: var(--success);
+            border: 1px solid rgba(63, 185, 80, 0.5);
+        }
+
+        .leak-status.warning {
+            background: rgba(210, 153, 34, 0.2);
+            color: var(--warning);
+            border: 1px solid rgba(210, 153, 34, 0.5);
+        }
+
+        .leak-status.critical {
+            background: rgba(248, 81, 73, 0.2);
+            color: var(--danger);
+            border: 1px solid rgba(248, 81, 73, 0.5);
+        }
+
+        /* Buttons */
+        .button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .button-primary {
+            background: linear-gradient(135deg, #3fb950 0%, #56d364 100%);
+            color: white;
+        }
+
+        .button-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(63, 185, 80, 0.3);
+        }
+
+        .button-danger {
+            background: linear-gradient(135deg, #f85149 0%, #fa7c5b 100%);
+            color: white;
+        }
+
+        .button-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(248, 81, 73, 0.3);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        /* Alerts */
+        .alerts-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .alert-item {
+            padding: 1rem;
+            background: rgba(88, 166, 255, 0.05);
+            border-left: 3px solid var(--info);
+            border-radius: 6px;
+            margin-bottom: 0.8rem;
+            line-height: 1.4;
+        }
+
+        .alert-item.warning {
+            border-left-color: var(--warning);
+            background: rgba(210, 153, 34, 0.05);
+        }
+
+        .alert-item.critical {
+            border-left-color: var(--danger);
+            background: rgba(248, 81, 73, 0.05);
+        }
+
+        .alert-item strong {
+            display: block;
+            margin-bottom: 0.3rem;
+            color: var(--text-color);
+        }
+
+        .alert-timestamp {
+            font-size: 0.8rem;
+            color: #8b949e;
+            margin-top: 0.5rem;
+        }
+
+        /* Charts */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 1.5rem 0;
+        }
+
+        /* Configuration Section */
+        .config-section {
+            background: rgba(88, 166, 255, 0.05);
+            border: 1px solid rgba(88, 166, 255, 0.2);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .config-group {
+            margin-bottom: 1rem;
+        }
+
+        .config-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+
+        .config-group input {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+        }
+
+        .config-group input:focus {
+            outline: none;
+            border-color: var(--info);
+            box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .header-left,
+            .header-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .dashboard-container {
+                padding: 1rem;
+            }
+
+            .card {
+                padding: 1rem;
+            }
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--card-bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--info);
+        }
+
+        /* Utility Classes */
+        .mt-2 { margin-top: 1rem; }
+        .mt-4 { margin-top: 2rem; }
+        .mb-2 { margin-bottom: 1rem; }
+        .mb-4 { margin-bottom: 2rem; }
+        .text-center { text-align: center; }
+        .text-muted { color: #8b949e; }
+        .flex { display: flex; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+    </style>
+</head>
+<body class="dark-mode">
+    <header>
+        <div class="header-left">
+            <div class="header-title">💧 Varuna-X</div>
+            <div class="header-title" style="font-size: 1.2rem; background: none; color: #8b949e; letter-spacing: 1px;">Web Dashboard</div>
+        </div>
+        <div class="header-right">
+            <div class="status-badge">
+                <span id="systemStatus" class="status-dot online"></span>
+                <span>Online</span>
+            </div>
+            <button id="themeToggle">🌙 Dark</button>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+        <!-- Demo Mode Indicator (injected by script) -->
+
+        <!-- Tank Level & Flow Rates -->
+        <div class="grid">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">💧</span>
+                    Tank Level
+                </div>
+                <div class="water-tank">
+                    <div class="liquid"></div>
+                    <div id="tankLabel" style="bottom: 75%;">75%</div>
+                </div>
+                <div style="text-align: center; padding: 1rem 0;">
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #58a6ff;">
+                        <span id="tankLevel">25.0</span> cm
+                    </div>
+                    <div style="color: #8b949e; font-size: 0.9rem;">Current Level</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">⚙️</span>
+                    Flow Rates
+                </div>
+                <div class="section">
+                    <div class="progress-label">
+                        <span>Inlet (Flow 1)</span>
+                        <span id="flow1" style="color: #58a6ff; font-weight: bold;">0.00 L/min</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="progressFlow1" class="progress-fill progress-fill-1" style="width: 0%;"></div>
+                    </div>
+                </div>
+                <div class="section">
+                    <div class="progress-label">
+                        <span>Outlet (Flow 2)</span>
+                        <span id="flow2" style="color: #3fb950; font-weight: bold;">0.00 L/min</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="progressFlow2" class="progress-fill progress-fill-2" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">⚡</span>
+                    Leak Detection
+                </div>
+                <div class="text-center leak-circle">
+                    <svg class="leak-svg" width="150" height="150" viewBox="0 0 150 150">
+                        <circle cx="75" cy="75" r="70" fill="none" stroke="var(--border-color)" stroke-width="8"/>
+                        <circle id="circleProgress" cx="75" cy="75" r="70" fill="none" stroke="#3fb950" stroke-width="8" stroke-dasharray="440" stroke-dashoffset="0" class="normal"/>
+                    </svg>
+                    <div class="leak-center">
+                        <div class="leak-percentage" id="lossPercentage">0.0</div>
+                        <div class="leak-unit">% Loss</div>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <div class="leak-status normal" id="leakStatus">NORMAL ✓</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Statistics -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">📊</span>
+                System Statistics
+            </div>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-label">Daily Total</div>
+                    <div class="stat-value" id="dailyTotal">0 L</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Estimated Loss</div>
+                    <div class="stat-value" id="estimatedLoss">0 L</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Estimated Cost</div>
+                    <div class="stat-value" id="estimatedCost">$0.00</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Anomaly Status</div>
+                    <div class="stat-value" style="font-size: 1.2rem;" id="anomalyStatus">Learning</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Valve Control -->
+        <div class="grid">
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">🚰</span>
+                    System Controls
+                </div>
+                <div class="section">
+                    <div class="flex-between">
+                        <span>Main Valve Status</span>
+                        <span id="valveState" style="font-weight: bold; color: #3fb950;">OPEN</span>
+                    </div>
+                    <div style="font-size: 3rem; text-align: center; margin: 1rem 0;">
+                        <span id="valveIndicator" class="active" style="color: #3fb950;">🟢</span>
+                    </div>
+                    <div class="button-group">
+                        <button class="button button-primary" onclick="openValve()">
+                            <span>↗️</span> Open
+                        </button>
+                        <button class="button button-danger" onclick="closeValve()">
+                            <span>↙️</span> Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">ℹ️</span>
+                    System Info
+                </div>
+                <div style="padding: 1rem 0;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color);">
+                        <span class="text-muted">Last Update:</span>
+                        <span id="lastUpdate">--:--:--</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                        <span class="text-muted">Data Records:</span>
+                        <span style="color: #58a6ff; font-weight: bold;" id="exportRecordCount">0</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span class="text-muted">Active Alerts:</span>
+                        <span style="color: #f85149; font-weight: bold;" id="exportAlertCount">0</span>
+                    </div>
+                </div>
+                <div class="button-group mt-2">
+                    <button class="button button-primary" onclick="exportData('json')" style="flex: 1;">
+                        <span>📥</span> JSON
+                    </button>
+                    <button class="button button-primary" onclick="exportData('csv')" style="flex: 1;">
+                        <span>📊</span> CSV
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="grid">
+            <div class="card grid-full">
+                <div class="card-header">
+                    <span class="card-icon">📈</span>
+                    Flow Rate Trend
+                </div>
+                <div class="chart-container">
+                    <canvas id="flowChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card grid-full">
+                <div class="card-header">
+                    <span class="card-icon">🔴</span>
+                    Water Loss Percentage
+                </div>
+                <div class="chart-container">
+                    <canvas id="lossChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card grid-full">
+                <div class="card-header">
+                    <span class="card-icon">📊</span>
+                    Hourly Usage
+                </div>
+                <div class="chart-container">
+                    <canvas id="hourlyChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerts -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">🔔</span>
+                Recent Alerts
+            </div>
+            <div id="alertsContainer" class="alerts-container">
+                <div class="alert-item">No alerts yet</div>
+            </div>
+        </div>
+
+        <!-- Configuration -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">⚙️</span>
+                Configuration
+            </div>
+            <div class="config-section">
+                <div class="config-group">
+                    <label>Supabase URL</label>
+                    <input type="text" id="supabaseUrl" placeholder="https://your-project.supabase.co">
+                </div>
+                <div class="config-group">
+                    <label>Supabase Anon Key</label>
+                    <input type="password" id="supabaseKey" placeholder="Your anon key" />
+                </div>
+                <div class="config-group">
+                    <label>Normal Threshold (%)</label>
+                    <input type="number" id="normalThreshold" value="5" />
+                </div>
+                <div class="config-group">
+                    <label>Warning Threshold (%)</label>
+                    <input type="number" id="warningThreshold" value="15" />
+                </div>
+                <div class="button-group">
+                    <button class="button button-primary" onclick="saveConfiguration()" style="flex: 1;">
+                        💾 Save Configuration
+                    </button>
+                    <button class="button button-danger" onclick="resetData()" style="flex: 1;">
+                        🗑️ Clear Data
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- External Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.38.4/dist/main.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.0.1/mqttws31.min.js"></script>
+
+    <!-- Dashboard Script -->
+    <script src="assets/script.js"></script>
+</body>
+</html>
